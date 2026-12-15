@@ -2,7 +2,7 @@ name: TailScope Android preview
 on:
   push:
     branches: [android-preview]
-    paths: ['android/**', '.github/workflows/tailscope-apk.yml']
+
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,9 @@ jobs:
           set -eu
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
           sdk="$ANDROID_HOME/platforms/android-35/android.jar"
+          if [ ! -f "$sdk" ] || ! command -v aapt2; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
           mkdir classes
           aapt2 compile --dir res -o res.zip
           aapt2 link -I "$sdk" --manifest AndroidManifest.xml -o app.apk res.zip
