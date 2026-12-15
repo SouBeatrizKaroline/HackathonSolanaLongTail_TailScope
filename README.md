@@ -1,38 +1,43 @@
-# TailScope — Solana Long-Tail Intelligence, AI Agent & Seeker PWA
+# TailScope — Solana Long-Tail Analytics, Data Stories & On-Chain Risk Terminal
 
-> Built for the **CoinGecko API × Superteam "Long Tail" Solana Hackathon**  
-> **Data by CoinGecko API** × **Solana Mainnet JSON-RPC**
+> **Track:** **Long Tail: Analytics, Data & Media with CoinGecko Data**  
+> **Live App:** [https://tailscope-xi.vercel.app/](https://tailscope-xi.vercel.app/)  
+> **Data by [CoinGecko API](https://www.coingecko.com/en/api)** × **Solana Mainnet JSON-RPC** × **Jupiter Quote API**
 
-TailScope unifies long-tail market discovery, autonomous on-chain risk auditing, consumer wallet attribution, liquidity-aware trade sizing, and mobile-first Solana Seeker PWA ergonomics into a single application designed across all five hackathon tracks.
-
----
-
-## Hackathon Track Alignment
-
-| Track | How TailScope Delivers |
-| --- | --- |
-| **Analytics, Data & Media** | Live Trending & New Solana DEX Pools (`RadarView`), tokenized stocks/RWA & DeFi categorization, TailScore health ratings, and 1-click **Markdown Research Dossier** + **3-part X/Twitter Thread** export. |
-| **AI Agents** | **TailSentinel** (`src/lib/agent.ts`) runs an autonomous 5-step pipeline (`DISCOVER → VERIFY_RPC → SCORE → SIMULATE_EXIT → SYNTHESIZE`) producing an actionable `ACCUMULATE` / `WATCH` / `AVOID` verdict with itemized flags. |
-| **Consumer Apps** | **Wallet Long-Tail Scanner** (`WalletView`) queries Solana SPL holdings via `getTokenAccountsByOwner`, prices them via CoinGecko Onchain, and summarizes *"What moved my portfolio today?"* in plain English. |
-| **Trading & Financial Markets** | **Exit Liquidity & Position Sizer** (`TradeView`) simulates AMM price impact across trade sizes ($250–$25,000), computes the recommended max safe position (<2% slippage), and deep-links to Jupiter Swap. |
-| **Seeker Mobile Apps** | Installable **PWA** (`manifest.webmanifest` + `sw.js`) with a dark OLED theme, 44px+ touch targets, and thumb-friendly bottom tab navigation tailored for **Solana Seeker**. |
+TailScope turns raw Solana long-tail DEX telemetry into **actionable data stories, risk-adjusted scores, and shareable research briefs**—showing what the numbers mean, not just the numbers.
 
 ---
 
-## CoinGecko API Endpoints Used
+## How Coingecko API is used
 
-- `GET /onchain/networks/solana/trending_pools` — Live trending Solana DEX pools
-- `GET /onchain/networks/solana/new_pools` — Newly launched long-tail Solana pools
-- `GET /onchain/search/pools?query=...&network=solana` — Instant token, pool, and mint search
-- `GET /onchain/simple/networks/solana/token_price/{addresses}` — Batch SPL token pricing & 24h change for wallet attribution
+TailScope uses CoinGecko API (supporting both **Analyst / Pro** via `x-cg-pro-api-key` and **Demo** via `x-cg-demo-api-key`, with a zero-key public Onchain fallback) as its core market intelligence engine:
 
-Supports both **CoinGecko Analyst / Pro** (`x-cg-pro-api-key`) and **Demo** (`x-cg-demo-api-key`) plans via `.env` or the in-app **Add API Key** modal (stored locally in `localStorage`), plus built-in offline demo fixtures so anyone can test immediately.
+- `GET /onchain/networks/solana/trending_pools` — Live trending Solana DEX pools, 1h/24h price change, reserve depth (`reserve_in_usd`), FDV, and 24h buy/sell transaction counts.
+- `GET /onchain/networks/solana/new_pools` — Newly launched long-tail Solana pools for early discovery and liquidity-risk screening.
+- `GET /onchain/search/pools?query=...&network=solana` — Instant lookup across Solana tokens, pools, and mint addresses.
+- `GET /onchain/simple/networks/solana/token_price/{addresses}` — Batch SPL token pricing and 24h change for wallet portfolio attribution.
 
-## Solana Mainnet JSON-RPC Usage
+All CoinGecko-powered views and exported reports prominently attribute **Data by CoinGecko API**.
 
-- `getAccountInfo` (`jsonParsed`) — Verifies SPL mint existence, decimals, total supply, active `mintAuthority`, and `freezeAuthority`
-- `getTokenLargestAccounts` — Computes Top-1 and Top-10 holder concentration
-- `getTokenAccountsByOwner` — Fetches live SPL token balances for any Solana wallet
+---
+
+## How Solana is used
+
+TailScope pairs CoinGecko market telemetry with direct, read-only **Solana Mainnet JSON-RPC** and **Jupiter** execution routing:
+
+- `getAccountInfo` (`jsonParsed`) — Verifies SPL mint existence, decimals, total supply, active `mintAuthority`, and `freezeAuthority`.
+- `getTokenLargestAccounts` — Computes Top-1 and Top-10 holder concentration directly from on-chain token accounts.
+- `getTokenAccountsByOwner` — Reads any public Solana wallet's SPL token holdings to compute plain-English daily portfolio attribution.
+- **Jupiter Quote API (`lite-api.jup.ag/swap/v1/quote`)** — Fetches live executable exit quotes and DEX routing paths (Orca, Raydium, Meteora, etc.) alongside constant-product AMM depth sizing.
+
+---
+
+## Key Features
+
+1. **Automated Daily Market Recap & Radar (`RadarView`):** Synthesizes top gainers, volume leaders, and thin-liquidity warnings into a 1-click shareable X thread, paired with Market KPIs, momentum sparklines, and category filters (*Stocks / RWA*, *DeFi*, *Long-Tail*, *Meme*).
+2. **On-Chain Audit & Research Dossier Generator (`AgentView`):** Runs a 5-step pipeline (`DISCOVER → VERIFY_RPC → SCORE → SIMULATE_EXIT → SYNTHESIZE`) and exports a **Markdown Research Dossier**, **3-Part X Thread**, or **Structured JSON** payload.
+3. **Consumer Wallet Long-Tail Scanner (`WalletView`):** Scans any Solana wallet address and explains *"What moved my portfolio today?"* in plain English.
+4. **Live Exit Liquidity & Position Sizer (`TradeView`):** Shows live Jupiter exit quotes, active DEX routes, and a recommended max safe position (<2% slippage).
 
 ---
 
@@ -53,12 +58,16 @@ npm test
 npm run build
 ```
 
-## Deploy to Vercel / Netlify
+---
 
-1. Import this repository in Vercel or Netlify.
-2. Build command: `npm run build` · Output directory: `dist`.
-3. Optionally set `VITE_COINGECKO_API_KEY` and `VITE_COINGECKO_PLAN=pro` in environment variables (or enter your key directly in the app's Settings modal).
+## Documentation & Legal
+
+- [Architecture & TailScore Methodology](./docs/ARCHITECTURE.md)
+- [Risk Disclaimer (Not Financial Advice)](./docs/DISCLAIMER.md)
+- [Privacy Policy (Zero-Server / Local-Only)](./docs/PRIVACY.md)
+- [Terms of Use](./docs/TERMS.md)
+- [Superteam Earn Submission Guide](./docs/SUBMISSION.md)
 
 ---
 
-*Data by CoinGecko API*
+*Data by [CoinGecko API](https://www.coingecko.com/en/api)*

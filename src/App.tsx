@@ -4,7 +4,7 @@ import {
   Bot,
   KeyRound,
   Radar,
-  Smartphone,
+  Sparkles,
   Wallet
 } from 'lucide-react';
 import type { PoolTelemetry } from './types';
@@ -78,9 +78,9 @@ export function App() {
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
     { id: 'radar', label: 'Radar', icon: <Radar className="h-4 w-4" /> },
-    { id: 'agent', label: 'AI Agent', icon: <Bot className="h-4 w-4" /> },
+    { id: 'agent', label: 'AI Audit', icon: <Bot className="h-4 w-4" /> },
     { id: 'wallet', label: 'Wallet', icon: <Wallet className="h-4 w-4" /> },
-    { id: 'trade', label: 'Trade', icon: <Activity className="h-4 w-4" /> }
+    { id: 'trade', label: 'Liquidity', icon: <Activity className="h-4 w-4" /> }
   ];
 
   return (
@@ -98,13 +98,20 @@ export function App() {
                   TailScope
                 </h1>
                 <span className="hidden items-center gap-1 rounded-full border border-solanaPurple/40 bg-solanaPurple/15 px-2.5 py-0.5 text-[10px] font-semibold text-purple-300 sm:inline-flex">
-                  <Smartphone className="h-3 w-3" />
-                  Seeker PWA
+                  <Sparkles className="h-3 w-3" />
+                  Analytics &amp; Data
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
                 Solana Long-Tail Terminal · Data by{' '}
-                <span className="font-semibold text-geckoGreen">CoinGecko API</span>
+                <a
+                  href="https://www.coingecko.com/en/api"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-geckoGreen hover:underline"
+                >
+                  CoinGecko API
+                </a>
               </p>
             </div>
           </div>
@@ -182,7 +189,15 @@ export function App() {
       <footer className="mx-auto mt-12 flex w-full max-w-6xl flex-col items-center justify-between gap-3 border-t border-white/[0.07] px-4 pt-5 text-xs text-slate-500 sm:flex-row">
         <div>
           Read-only &amp; non-custodial · Data by{' '}
-          <span className="font-semibold text-geckoGreen">CoinGecko API</span> × Solana Mainnet RPC × Jupiter
+          <a
+            href="https://www.coingecko.com/en/api"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-geckoGreen hover:underline"
+          >
+            CoinGecko API
+          </a>{' '}
+          × Solana Mainnet RPC × Jupiter
         </div>
         <div className="flex items-center gap-4">
           <button
@@ -206,7 +221,7 @@ export function App() {
         </div>
       </footer>
 
-      {/* Mobile Bottom Tab Bar (Solana Seeker Ergonomics) */}
+      {/* Mobile Bottom Tab Bar */}
       <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-white/[0.08] bg-obsidian/95 px-2 py-2 backdrop-blur-xl md:hidden">
         <div className="grid grid-cols-4 gap-1">
           {navItems.map((item) => (
