@@ -42,6 +42,14 @@ function formatPrice(p: number): string {
   return `$${p.toFixed(7)}`;
 }
 
+function buildSparklinePoints(change24h: number, change1h: number): string {
+  const start = 22;
+  const end = change24h >= 0 ? Math.max(4, 18 - Math.min(14, change24h * 0.4)) : Math.min(28, 18 + Math.min(10, Math.abs(change24h) * 0.4));
+  const mid1 = Math.max(3, Math.min(29, (start + end) / 2 + (change1h >= 0 ? -3 : 3)));
+  const mid2 = Math.max(3, Math.min(29, end + (change1h >= 0 ? 2 : -2)));
+  return `0,${start} 28,${(start + mid1) / 2} 56,${mid1} 84,${mid2} 112,${end}`;
+}
+
 export const RadarView: React.FC<RadarViewProps> = ({
   pools,
   feed,
@@ -59,6 +67,20 @@ export const RadarView: React.FC<RadarViewProps> = ({
     return pools.filter((p) => p.category === category);
   }, [pools, category]);
 
+  const kpis = useMemo(() => {
+    const totalLiq = filtered.reduce((s, p) => s + p.liquidityUsd, 0);
+    const totalVol = filtered.reduce((s, p) => s + p.volume24hUsd, 0);
+    const avgScore =
+      filtered.length > 0
+        ? Math.round(
+            filtered.reduce((s, p) => s + evaluateLongTailRisk(p).tailScore, 0) /
+              filtered.length
+          )
+        : 0;
+    const rwaCount = pools.filter((p) => p.category === 'tokenized-stock').length;
+    return { totalLiq, totalVol, avgScore, rwaCount };
+  }, [filtered, pools]);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearch(query);
@@ -66,6 +88,26 @@ export const RadarView: React.FC<RadarViewProps> = ({
 
   return (
     <div className="space-y-5">
+      {/* Market KPI Strip */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-2xl border border-slate-800/90 bg-surface p-4">
+          <div className="text-[11px] uppercase tracking-wider text-slate-400">Tracked Liquidity</div>
+          <div className="mt-1 text-lg font-bold text-white">{formatUsd(kpis.totalLiq)}</div>
+        </div>
+        <div className="rounded-2xl border border-slate-800/90 bg-surface p-4">
+          <div className="text-[11px] uppercase tracking-wider text-slate-400">24h DEX Volume</div>
+          <div className="mt-1 text-lg font-bold text-solanaGreen">{formatUsd(kpis.totalVol)}</div>
+        </div>
+        <div className="rounded-2xl border border-slate-800/90 bg-surface p-4">
+          <div className="text-[11px] uppercase tracking-wider text-slate-400">Avg TailScore</div>
+          <div className="mt-1 text-lg font-bold text-white">{kpis.avgScore}/100</div>
+        </div>
+        <div className="rounded-2xl border border-slate-800/90 bg-surface p-4">
+          <div className="text-[11px] uppercase tracking-wider text-slate-400">Tokenized Stocks</div>
+          <div className="mt-1 text-lg font-bold text-purple-300">{kpis.rwaCount} Pools</div>
+        </div>
+      </div>
+
       {/* Controls */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
@@ -134,7 +176,7 @@ export const RadarView: React.FC<RadarViewProps> = ({
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-52 animate-pulse rounded-2xl border border-slate-800 bg-surface p-5"
+              className="h-56 animate-pulse rounded-2xl border border-slate-800 bg-surface p-5"
             />
           ))}
         </div>
@@ -147,6 +189,7 @@ export const RadarView: React.FC<RadarViewProps> = ({
           {filtered.map((pool) => {
             const report = evaluateLongTailRisk(pool);
             const isUp = pool.priceChange24h >= 0;
+            const sparkPoints = buildSparklinePoints(pool.priceChange24h, pool.priceChange1h);
 
             return (
               <div
@@ -180,23 +223,36 @@ export const RadarView: React.FC<RadarViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="mb-4 flex items-baseline justify-between">
-                    <span className="text-2xl font-bold tracking-tight text-white">
-                      {formatPrice(pool.priceUsd)}
-                    </span>
-                    <span
-                      className={`flex items-center gap-1 text-sm font-semibold ${
-                        isUp ? 'text-solanaGreen' : 'text-rose-400'
-                      }`}
-                    >
-                      {isUp ? (
-                        <TrendingUp className="h-4 w-4" />
-                      ) : (
-                        <TrendingDown className="h-4 w-4" />
-                      )}
-                      {isUp ? '+' : ''}
-                      {pool.priceChange24h.toFixed(1)}%
-                    </span>
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div>
+                      <span className="text-2xl font-bold tracking-tight text-white">
+                        {formatPrice(pool.priceUsd)}
+                      </span>
+                      <div
+                        className={`mt-0.5 flex items-center gap-1 text-xs font-semibold ${
+                          isUp ? 'text-solanaGreen' : 'text-rose-400'
+                        }`}
+                      >
+                        {isUp ? (
+                          <TrendingUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <TrendingDown className="h-3.5 w-3.5" />
+                        )}
+                        {isUp ? '+' : ''}
+                        {pool.priceChange24h.toFixed(1)}% (24h)
+                      </div>
+                    </div>
+
+                    <svg width="112" height="32" viewBox="0 0 112 32" className="shrink-0 overflow-visible">
+                      <polyline
+                        fill="none"
+                        stroke={isUp ? '#14F195' : '#FB7185'}
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        points={sparkPoints}
+                      />
+                    </svg>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 rounded-xl bg-obsidian/70 p-3 text-xs">

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Bot,
+  Braces,
   CheckCircle2,
   Copy,
   FileText,
@@ -20,7 +21,7 @@ interface AgentViewProps {
 export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
   const [brief, setBrief] = useState<AgentBrief | null>(null);
   const [running, setRunning] = useState(false);
-  const [copiedType, setCopiedType] = useState<'dossier' | 'thread' | null>(null);
+  const [copiedType, setCopiedType] = useState<'dossier' | 'thread' | 'json' | null>(null);
 
   const executeAgent = async () => {
     setRunning(true);
@@ -34,7 +35,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool.id, rpcUrl]);
 
-  const copyText = async (text: string, type: 'dossier' | 'thread') => {
+  const copyText = async (text: string, type: 'dossier' | 'thread' | 'json') => {
     await navigator.clipboard.writeText(text);
     setCopiedType(type);
     setTimeout(() => setCopiedType(null), 2000);
@@ -140,7 +141,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
             </div>
           </div>
 
-          {/* Right: Solana RPC Audit & Media Export */}
+          {/* Right: Solana RPC Audit & Media / Agent Export */}
           <div className="space-y-4">
             <div className="rounded-2xl border border-slate-800 bg-surface p-5">
               <h4 className="mb-3 text-sm font-semibold text-white">Solana SPL Mint Audit</h4>
@@ -173,9 +174,9 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-surface p-5">
-              <h4 className="mb-2 text-sm font-semibold text-white">Media & Publishing Export</h4>
+              <h4 className="mb-2 text-sm font-semibold text-white">Media & Agent Export</h4>
               <p className="mb-4 text-xs text-slate-400">
-                Publish this agent audit as a Markdown research brief or 3-part X thread.
+                Publish this audit or feed the structured JSON verdict into downstream agents.
               </p>
               <div className="space-y-2.5">
                 <button
@@ -191,6 +192,30 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
                 >
                   <Share2 className="h-4 w-4" />
                   {copiedType === 'thread' ? 'Copied X Thread!' : 'Copy 3-Part X Thread'}
+                </button>
+                <button
+                  onClick={() =>
+                    copyText(
+                      JSON.stringify(
+                        {
+                          attribution: 'Data by CoinGecko API',
+                          mint: brief.audit.mint,
+                          symbol: brief.pool.symbol,
+                          tailScore: brief.risk.tailScore,
+                          riskLevel: brief.risk.riskLevel,
+                          action: brief.risk.action,
+                          flags: brief.risk.flags.map((f) => f.code)
+                        },
+                        null,
+                        2
+                      ),
+                      'json'
+                    )
+                  }
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-purple-500/30 bg-solanaPurple/15 px-4 py-2 text-xs font-semibold text-purple-200 hover:bg-solanaPurple/25"
+                >
+                  <Braces className="h-4 w-4" />
+                  {copiedType === 'json' ? 'Copied Agent JSON!' : 'Copy Structured Agent JSON'}
                 </button>
               </div>
             </div>
