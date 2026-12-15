@@ -1,0 +1,18 @@
+{
+  "name": "TailScope — Solana Long-Tail Intelligence",
+  "short_name": "TailScope",
+  "description": "Solana Long-Tail Analytics, Autonomous AI Agent, Wallet Scanner & Exit Simulator powered by CoinGecko API",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07090F",
+  "theme_color": "#07090F",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
