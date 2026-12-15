@@ -1,0 +1,38 @@
+name: TailScope Android preview
+on:
+  push:
+    branches: [android-preview]
+    paths: ['android/**', '.github/workflows/tailscope-apk.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and verify Android preview
+        working-directory: android
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          sdk="$ANDROID_HOME/platforms/android-35/android.jar"
+          mkdir classes
+          aapt2 compile --dir res -o res.zip
+          aapt2 link -I "$sdk" --manifest AndroidManifest.xml -o app.apk res.zip
+          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$sdk" -d classes MainActivity.java
+          d8 --lib "$sdk" --min-api 26 classes/app/tailscope/mobile/*.class
+          zip -q app.apk classes.dex
+          zipalign -f 4 app.apk aligned.apk
+          keytool -genkeypair -keystore "$RUNNER_TEMP/demo.jks" -alias tailscope -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TailScope Preview"
+          apksigner sign --ks "$RUNNER_TEMP/demo.jks" --ks-pass pass:android --out TailScope.apk aligned.apk
+          apksigner verify --verbose TailScope.apk
+          aapt dump badging TailScope.apk
+          sha256sum TailScope.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TailScope-Android
+          path: android/TailScope.apk
+          if-no-files-found: error
