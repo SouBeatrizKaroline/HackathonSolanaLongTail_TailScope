@@ -45,7 +45,7 @@ See [submission checklist](docs/SUBMISSION.md). Actual screenshots and a public 
 
 ## Limitations
 
-TailScore is a heuristic, not financial advice. Momentum indicators are illustrative, not historical OHLCV. API availability and rate limits can affect results.
+TailScore is a heuristic, not financial advice. The order bar compares reported buy and sell counts over 24 hours. Missing counts default to zero. Recaps cover only the filtered pools and show the retrieval time in UTC. Token exports pause when RPC verification fails. API availability and rate limits can affect results.
 
 [Privacy](docs/PRIVACY.md) · [Disclaimer](docs/DISCLAIMER.md) · [Terms](docs/TERMS.md)
 

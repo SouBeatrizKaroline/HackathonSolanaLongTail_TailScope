@@ -11,11 +11,20 @@ TailScope turns Solana market data into shareable research. Discover trending po
 
 ## Demo script (2:40)
 
-- 0:00–0:25 — Problem: market data is abundant but difficult to interpret.
-- 0:25–1:05 — Show live market overview and copy the market recap.
-- 1:05–1:55 — Research a token, explain the risk indicators and export a brief.
-- 1:55–2:25 — Show wallet insights and liquidity analysis.
-- 2:25–2:40 — Explain CoinGecko and Solana integrations; show repository.
+**0:00–0:20 · Market**  
+Which Solana pools are moving, and how much liquidity supports that activity? TailScope puts those numbers side by side. The source and UTC retrieval time appear above the recap.
+
+**0:20–1:00 · Filter and copy**  
+Select a category. The recap now compares only those pools. Look at the largest price move and the highest volume. They can belong to different pools. Compare the buy and sell counts, then copy the recap with its sample size and source.
+
+**1:00–1:45 · Research**  
+Open a pool. TailScope checks the mint and freeze authorities and the share held by the largest token accounts. TailScore summarizes these signals using a heuristic. Copy a research brief or export JSON. If the RPC check fails, the report stays unavailable.
+
+**1:45–2:20 · Wallet and liquidity**  
+Enter a public wallet address to examine its holdings. Then compare exit sizes in Liquidity. Distinguish Jupiter quotes from estimated impact. No signature is required.
+
+**2:20–2:40 · Repository**  
+CoinGecko supplies market data, GeckoTerminal provides a public fallback, and Solana RPC verifies token details. The repository explains the methodology and how to reproduce the analysis.
 
 Only demonstrate verified live results. Clearly label illustrative data and unavailable sources.
 

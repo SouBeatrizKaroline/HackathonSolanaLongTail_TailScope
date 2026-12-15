@@ -16,6 +16,7 @@ export function getSavedCoinGeckoConfig(): CoinGeckoConfig {
   if (typeof window === 'undefined') {
     return { apiKey: envKey, plan: envPlan };
   }
+  window.localStorage.removeItem('tailscope_cg_key');
   const storedKey = window.sessionStorage.getItem('tailscope_cg_key') || '';
   const storedPlan = (window.localStorage.getItem('tailscope_cg_plan') as CoinGeckoPlan) || envPlan;
   return {
@@ -195,7 +196,7 @@ export const DEMO_POOLS: PoolTelemetry[] = [
 export async function fetchSolanaPools(
   feed: 'trending' | 'new',
   config: CoinGeckoConfig
-): Promise<{ pools: PoolTelemetry[]; isLive: boolean; error?: string }> {
+): Promise<{ pools: PoolTelemetry[]; isLive: boolean; provider?: string; error?: string }> {
   const cgPath =
     feed === 'trending'
       ? '/onchain/networks/solana/trending_pools?page=1'
@@ -215,7 +216,7 @@ export async function fetchSolanaPools(
         const json = (await res.json()) as { data?: RawPoolItem[] };
         const mapped = (json.data || []).slice(0, 20).map(mapRawPool);
         if (mapped.length > 0) {
-          return { pools: mapped, isLive: true };
+          return { pools: mapped, isLive: true, provider: 'CoinGecko' };
         }
       }
     } catch {
@@ -231,7 +232,7 @@ export async function fetchSolanaPools(
     const json = (await res.json()) as { data?: RawPoolItem[] };
     const mapped = (json.data || []).slice(0, 20).map(mapRawPool);
     if (mapped.length > 0) {
-      return { pools: mapped, isLive: true };
+      return { pools: mapped, isLive: true, provider: 'GeckoTerminal' };
     }
   } catch (err) {
     return {
@@ -247,7 +248,7 @@ export async function fetchSolanaPools(
 export async function searchSolanaPools(
   query: string,
   config: CoinGeckoConfig
-): Promise<{ pools: PoolTelemetry[]; isLive: boolean }> {
+): Promise<{ pools: PoolTelemetry[]; isLive: boolean; provider?: string }> {
   const q = query.trim();
   if (!q) return fetchSolanaPools('trending', config);
 
@@ -260,7 +261,7 @@ export async function searchSolanaPools(
       if (res.ok) {
         const json = (await res.json()) as { data?: RawPoolItem[] };
         const mapped = (json.data || []).slice(0, 15).map(mapRawPool);
-        if (mapped.length > 0) return { pools: mapped, isLive: true };
+        if (mapped.length > 0) return { pools: mapped, isLive: true, provider: 'CoinGecko' };
       }
     } catch {
       // Fall through to public search
@@ -274,7 +275,7 @@ export async function searchSolanaPools(
     );
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = (await res.json()) as { data?: RawPoolItem[] };
-    return { pools: (json.data || []).slice(0, 15).map(mapRawPool), isLive: true };
+    return { pools: (json.data || []).slice(0, 15).map(mapRawPool), isLive: true, provider: 'GeckoTerminal' };
   } catch {
     return { pools: DEMO_POOLS, isLive: false };
   }

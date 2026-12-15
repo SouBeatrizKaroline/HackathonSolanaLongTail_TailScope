@@ -14,19 +14,21 @@ import type { AgentBrief, PoolTelemetry } from '../types';
 import { runTailSentinelAgent } from '../lib/agent';
 
 interface AgentViewProps {
+  snapshot: string;
   pool: PoolTelemetry;
   rpcUrl: string;
 }
 
-export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
+export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl, snapshot }) => {
   const [brief, setBrief] = useState<AgentBrief | null>(null);
   const [running, setRunning] = useState(false);
   const [copiedType, setCopiedType] = useState<'dossier' | 'thread' | 'json' | null>(null);
 
   const executeAgent = async () => {
+    setBrief(null);
     setRunning(true);
     const result = await runTailSentinelAgent(pool, rpcUrl);
-    setBrief(result);
+    if (result.audit.rpcSource !== 'simulated-fallback') setBrief(result);
     setRunning(false);
   };
 
@@ -36,7 +38,13 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
   }, [pool.id, rpcUrl]);
 
   const copyText = async (text: string, type: 'dossier' | 'thread' | 'json') => {
-    await navigator.clipboard.writeText((pool.source === 'demo-fixture' ? 'ILLUSTRATIVE DEMO — NOT LIVE MARKET DATA\n\n' : '') + text);
+    const output = type === 'json' ? text : snapshot + '\n\n' + text;
+    try {
+      await navigator.clipboard.writeText(output);
+    } catch {
+      window.prompt('Copy research', output);
+      return;
+    }
     setCopiedType(type);
     setTimeout(() => setCopiedType(null), 2000);
   };
@@ -51,7 +59,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
           <div>
             <h2 className="text-lg font-bold text-white">Token research brief</h2>
             <p className="text-xs text-slate-400">
-              Auditing <span className="font-semibold text-slate-200">{pool.name}</span> across CoinGecko Onchain + Solana Mainnet RPC
+              Auditing <span className="font-semibold text-slate-200">{pool.name}</span> via Solana RPC
             </p>
           </div>
         </div>
@@ -62,10 +70,15 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
           className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-solanaPurple px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${running ? 'animate-spin' : ''}`} />
-          {running ? 'Running Pipeline...' : 'Refresh research'}
+          {running ? 'Checking mint…' : 'Refresh research'}
         </button>
       </div>
 
+      {!running && !brief && (
+        <p role="status" className="rounded-xl border border-amber-400/30 p-4 text-sm text-amber-200">
+          Solana could not verify this mint. Research exports are paused. Check the RPC endpoint or retry.
+        </p>
+      )}
       {brief && (
         <div className="grid gap-5 lg:grid-cols-3">
           {/* Left: Verdict & Steps */}
@@ -198,6 +211,9 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
                     copyText(
                       JSON.stringify(
                         {
+                          snapshot,
+                          illustrative: pool.source === 'demo-fixture',
+                          rpc: brief.audit.rpcSource,
                           attribution: 'Data by CoinGecko API',
                           mint: brief.audit.mint,
                           symbol: brief.pool.symbol,

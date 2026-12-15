@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Bot,
@@ -41,20 +41,29 @@ export function App() {
   const [loading, setLoading] = useState(false);
   const [selectedPool, setSelectedPool] = useState<PoolTelemetry>(DEMO_POOLS[0]);
 
-  const loadPools = async (targetFeed: 'trending' | 'new', cfg: CoinGeckoConfig) => {
+  const request = useRef(0);
+  const [snapshot, setSnapshot] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const loadPools = async (targetFeed: 'trending' | 'new', cfg: CoinGeckoConfig, query = '') => {
+    const id = ++request.current;
     setLoading(true);
-    const res = await fetchSolanaPools(targetFeed, cfg);
+    const res = query
+      ? await searchSolanaPools(query, cfg)
+      : await fetchSolanaPools(targetFeed, cfg);
+    if (id !== request.current) return;
+    setSearchTerm(query);
     setPools(res.pools);
     setIsLive(res.isLive);
-    if (res.pools.length > 0) {
-      setSelectedPool(res.pools[0]);
-    }
+    setSnapshot(res.isLive
+      ? `${res.provider} · ${query ? 'Search' : targetFeed === 'new' ? 'New pools' : 'Trending'} · Retrieved ${new Date().toISOString().slice(0, 19).replace('T', ' ')} UTC`
+      : 'Illustrative sample');
+    if (res.pools.length) setSelectedPool(res.pools[0]);
     setLoading(false);
   };
 
   useEffect(() => {
     void loadPools(feed, cgConfig);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleFeedChange = (nextFeed: 'trending' | 'new') => {
@@ -62,18 +71,12 @@ export function App() {
     void loadPools(nextFeed, cgConfig);
   };
 
-  const handleSearch = async (query: string) => {
-    setLoading(true);
-    const res = await searchSolanaPools(query, cgConfig);
-    setPools(res.pools);
-    setIsLive(res.isLive);
-    setLoading(false);
-  };
+  const handleSearch = (query: string) => loadPools(feed, cgConfig, query.trim());
 
   const handleSaveSettings = (nextCfg: CoinGeckoConfig, nextRpc: string) => {
     setCgConfig(nextCfg);
     setRpcUrl(nextRpc);
-    void loadPools(feed, nextCfg);
+    void loadPools(feed, nextCfg, searchTerm);
   };
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
@@ -103,7 +106,7 @@ export function App() {
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Solana Market Intelligence · Data by{' '}
+                <span className="hidden sm:inline">Solana Market Intelligence · </span>Data by{' '}
                 <a
                   href="https://www.coingecko.com/en/api"
                   target="_blank"
@@ -148,10 +151,10 @@ export function App() {
               }`}
             />
             <KeyRound className="h-3.5 w-3.5 text-slate-400" />
-            <span className="inline">
+            <span className="whitespace-nowrap">
               {isLive
-                ? 'Live Onchain Feed'
-                : 'Demo Mode'}
+                ? 'Live feed'
+                : 'Demo'}
             </span>
           </button>
         </div>
@@ -160,13 +163,18 @@ export function App() {
       {/* Main Content */}
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6">
         <section className="mb-6 border-b border-slate-800 pb-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-solanaGreen">Solana market intelligence</p>
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{({radar:'Market overview',agent:'Token research',wallet:'Wallet insights',trade:'Liquidity analysis'})[activeTab]}</h2>
           <p className="mt-2 text-sm text-slate-400">{({radar:'Discover trends and turn market activity into shareable insights.',agent:'Understand token risks and export your findings.',wallet:'Explore public wallet holdings and price movements.',trade:'Explore exit liquidity and estimated price impact.'})[activeTab]}</p>
-          {!isLive && <p role="status" className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">Market feed: illustrative demo data, not current market prices. {loading ? 'Fetching live data…' : 'Live feed unavailable.'}</p>}
+          {activeTab !== 'wallet' && (
+            <p role="status" className={`mt-3 text-xs ${loading || isLive ? 'text-slate-300' : 'text-amber-200'}`}>
+              {loading ? 'Updating pools…' : isLive ? snapshot : 'Live pools unavailable. Showing illustrative data only.'}
+            </p>
+          )}
         </section>
         {activeTab === 'radar' && (
           <RadarView
+            snapshot={snapshot}
+            searchTerm={searchTerm}
             pools={pools}
             feed={feed}
             loading={loading}
@@ -183,11 +191,15 @@ export function App() {
           />
         )}
 
-        {activeTab === 'agent' && <AgentView pool={selectedPool} rpcUrl={rpcUrl} />}
+        {(activeTab === 'agent' || activeTab === 'trade') && !loading && (
+          !pools.length ? <p>No matching pool. Search again in Market.</p>
+          : activeTab === 'agent' ? <AgentView key={selectedPool.id} snapshot={snapshot} pool={selectedPool} rpcUrl={rpcUrl} />
+          : <TradeView key={selectedPool.id} pool={selectedPool} />
+        )}
 
         {activeTab === 'wallet' && <WalletView cgConfig={cgConfig} rpcUrl={rpcUrl} />}
 
-        {activeTab === 'trade' && <TradeView pool={selectedPool} />}
+
       </main>
 
       {/* Footer with Legal & Attribution */}

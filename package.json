@@ -2,7 +2,7 @@
   "name": "tailscope-solana",
   "version": "1.0.0",
   "private": true,
-  "description": "TailScope — Solana Long-Tail Intelligence, Autonomous AI Agent, Portfolio Scanner, Exit Simulator & Seeker PWA powered by CoinGecko API",
+  "description": "Shareable Solana market research powered by CoinGecko, Solana RPC and Jupiter.",
   "type": "module",
   "scripts": {
     "dev": "vite",
