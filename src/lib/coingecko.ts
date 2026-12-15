@@ -10,13 +10,13 @@ const DEMO_BASE = 'https://api.coingecko.com/api/v3';
 const PUBLIC_ONCHAIN_BASE = 'https://api.geckoterminal.com/api/v2';
 
 export function getSavedCoinGeckoConfig(): CoinGeckoConfig {
-  const envKey = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_COINGECKO_API_KEY || '';
+  const envKey = '';
   const envPlan = ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_COINGECKO_PLAN as CoinGeckoPlan) || 'pro';
 
   if (typeof window === 'undefined') {
     return { apiKey: envKey, plan: envPlan };
   }
-  const storedKey = window.localStorage.getItem('tailscope_cg_key') || '';
+  const storedKey = window.sessionStorage.getItem('tailscope_cg_key') || '';
   const storedPlan = (window.localStorage.getItem('tailscope_cg_plan') as CoinGeckoPlan) || envPlan;
   return {
     apiKey: storedKey || envKey,
@@ -26,7 +26,8 @@ export function getSavedCoinGeckoConfig(): CoinGeckoConfig {
 
 export function saveCoinGeckoConfig(config: CoinGeckoConfig): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem('tailscope_cg_key', config.apiKey.trim());
+  window.localStorage.removeItem('tailscope_cg_key');
+  window.sessionStorage.setItem('tailscope_cg_key', config.apiKey.trim());
   window.localStorage.setItem('tailscope_cg_plan', config.plan);
 }
 

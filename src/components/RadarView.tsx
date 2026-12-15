@@ -101,22 +101,23 @@ export const RadarView: React.FC<RadarViewProps> = ({
       thinRisk ? ` Thin-depth alert: ${thinRisk.name} (${formatUsd(thinRisk.liquidityUsd)}).` : ''
     }`;
 
+    const demo = filtered.some(p => p.source === 'demo-fixture');
     const thread = [
       `1/2 📊 Solana Long-Tail Recap (Data by @coingecko API)\n• Liquidity: ${formatUsd(
         kpis.totalLiq
-      )} | 24h Vol: ${formatUsd(kpis.totalVol)} | Avg TailScore: ${kpis.avgScore}/100`,
-      `2/2 🔥 Movers:\n• Top Gainer: ${topGainer.name} (${
+      )} | 24h Vol: ${formatUsd(kpis.totalVol)} | Avg. TailScore: ${kpis.avgScore}/100`,
+      `2/2 🔥 Movers:\n• 24h leader: ${topGainer.name} (${
         topGainer.priceChange24h >= 0 ? '+' : ''
       }${topGainer.priceChange24h.toFixed(1)}%)\n• Volume Leader: ${topVolume.name} (${formatUsd(
         topVolume.volume24hUsd
       )})\n${
         thinRisk
           ? `• ⚠️ Thin Pool: ${thinRisk.name} (${formatUsd(thinRisk.liquidityUsd)})`
-          : '• ✅ All top pools >$25K reserves'
+          : '• ✅ No sampled pool below $25K reserves'
       }`
     ].join('\n\n---\n\n');
 
-    return { summary, thread };
+    return { summary, thread: (demo ? 'ILLUSTRATIVE DEMO — NOT LIVE MARKET DATA\n\n' : '') + thread };
   }, [filtered, kpis]);
 
   const handleCopyRecap = async () => {
@@ -139,7 +140,7 @@ export const RadarView: React.FC<RadarViewProps> = ({
           <div className="flex items-start gap-2.5 text-xs text-slate-300 sm:items-center">
             <Newspaper className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400 sm:mt-0" />
             <span>
-              <strong className="text-emerald-400">Daily Recap:</strong> {dailyRecap.summary}
+              <strong className="text-emerald-400">Market recap:</strong> {dailyRecap.summary}
             </span>
           </div>
           <button
@@ -147,7 +148,7 @@ export const RadarView: React.FC<RadarViewProps> = ({
             className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
           >
             <Copy className="h-3.5 w-3.5" />
-            {copiedRecap ? 'Copied!' : 'Copy Thread'}
+            {copiedRecap ? 'Copied!' : 'Copy recap'}
           </button>
         </div>
       )}
@@ -221,6 +222,7 @@ export const RadarView: React.FC<RadarViewProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search token symbol or mint address"
             placeholder="Symbol or mint..."
             className="w-full rounded-lg border border-slate-800 bg-[#0D131F] py-2 pl-8 pr-16 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
           />
@@ -306,7 +308,7 @@ export const RadarView: React.FC<RadarViewProps> = ({
                       </div>
                     </div>
 
-                    <svg width="96" height="28" viewBox="0 0 96 28" className="shrink-0 overflow-visible">
+                    <svg role="img" aria-label="Illustrative momentum indicator, not historical prices" width="96" height="28" viewBox="0 0 96 28" className="shrink-0 overflow-visible">
                       <polyline
                         fill="none"
                         stroke={isUp ? '#34D399' : '#FB7185'}
@@ -340,7 +342,7 @@ export const RadarView: React.FC<RadarViewProps> = ({
                     className="flex items-center justify-center gap-1.5 rounded-lg bg-violet-500/15 py-2 text-xs font-semibold text-violet-300 transition hover:bg-violet-500/25"
                   >
                     <Bot className="h-3.5 w-3.5" />
-                    Audit
+                    Research
                   </button>
                   <button
                     onClick={() => onSimulateTrade(pool)}

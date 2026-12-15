@@ -4,9 +4,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        obsidian: '#07090F',
-        surface: '#0E131F',
-        surfaceLight: '#161D2F',
+        obsidian: '#0B1018',
+        surface: '#151D29',
+        surfaceLight: '#1C2736',
         solanaGreen: '#14F195',
         solanaPurple: '#9945FF',
         geckoGreen: '#8DC63F'

@@ -77,14 +77,14 @@ export function App() {
   };
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
-    { id: 'radar', label: 'Radar', icon: <Radar className="h-4 w-4" /> },
-    { id: 'agent', label: 'AI Audit', icon: <Bot className="h-4 w-4" /> },
+    { id: 'radar', label: 'Market', icon: <Radar className="h-4 w-4" /> },
+    { id: 'agent', label: 'Research', icon: <Bot className="h-4 w-4" /> },
     { id: 'wallet', label: 'Wallet', icon: <Wallet className="h-4 w-4" /> },
     { id: 'trade', label: 'Liquidity', icon: <Activity className="h-4 w-4" /> }
   ];
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-obsidian bg-[radial-gradient(ellipse_at_top,_rgba(20,241,149,0.09),_transparent_55%)] pb-24 text-slate-100 md:pb-6">
+    <div className="relative flex min-h-screen flex-col bg-obsidian  pb-24 text-slate-100 lg:pb-6">
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-obsidian/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
@@ -103,7 +103,7 @@ export function App() {
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Solana Long-Tail Terminal · Data by{' '}
+                Solana Market Intelligence · Data by{' '}
                 <a
                   href="https://www.coingecko.com/en/api"
                   target="_blank"
@@ -117,10 +117,11 @@ export function App() {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 rounded-2xl border border-white/[0.08] bg-surface/90 p-1 shadow-inner md:flex">
+          <nav className="hidden items-center gap-1 rounded-2xl border border-white/[0.08] bg-surface/90 p-1 shadow-inner lg:flex">
             {navItems.map((item) => (
               <button
                 key={item.id}
+                aria-current={activeTab === item.id ? 'page' : undefined}
                 onClick={() => setActiveTab(item.id)}
                 className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
                   activeTab === item.id
@@ -147,11 +148,9 @@ export function App() {
               }`}
             />
             <KeyRound className="h-3.5 w-3.5 text-slate-400" />
-            <span className="hidden sm:inline">
+            <span className="inline">
               {isLive
-                ? cgConfig.apiKey
-                  ? 'CoinGecko Pro Live'
-                  : 'Live Onchain Feed'
+                ? 'Live Onchain Feed'
                 : 'Demo Mode'}
             </span>
           </button>
@@ -160,6 +159,12 @@ export function App() {
 
       {/* Main Content */}
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6">
+        <section className="mb-6 border-b border-slate-800 pb-5">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-solanaGreen">Solana market intelligence</p>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{({radar:'Market overview',agent:'Token research',wallet:'Wallet insights',trade:'Liquidity analysis'})[activeTab]}</h2>
+          <p className="mt-2 text-sm text-slate-400">{({radar:'Discover trends and turn market activity into shareable insights.',agent:'Understand token risks and export your findings.',wallet:'Explore public wallet holdings and price movements.',trade:'Explore exit liquidity and estimated price impact.'})[activeTab]}</p>
+          {!isLive && <p role="status" className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">Market feed: illustrative demo data, not current market prices. {loading ? 'Fetching live data…' : 'Live feed unavailable.'}</p>}
+        </section>
         {activeTab === 'radar' && (
           <RadarView
             pools={pools}
@@ -222,12 +227,13 @@ export function App() {
       </footer>
 
       {/* Mobile Bottom Tab Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-white/[0.08] bg-obsidian/95 px-2 py-2 backdrop-blur-xl md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-white/[0.08] bg-obsidian/95 px-2 py-2 backdrop-blur-xl lg:hidden">
         <div className="grid grid-cols-4 gap-1">
           {navItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
+              aria-current={activeTab === item.id ? 'page' : undefined}
+                onClick={() => setActiveTab(item.id)}
               className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition ${
                 activeTab === item.id
                   ? 'bg-solanaGreen/15 text-solanaGreen'

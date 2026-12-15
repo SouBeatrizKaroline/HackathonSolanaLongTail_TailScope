@@ -85,7 +85,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <div>
             <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400">
-              CoinGecko API Key (Stored Locally Only)
+              Optional personal API key
             </label>
             <input
               type="password"
@@ -96,7 +96,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             />
             <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-400">
               <ShieldCheck className="h-3.5 w-3.5 text-solanaGreen" />
-              Saved in browser localStorage. Leave blank for offline demo fixtures.
+              Session only. Never enter a shared or production secret. Leave blank for the public feed.
             </p>
           </div>
 

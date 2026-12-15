@@ -36,7 +36,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
   }, [pool.id, rpcUrl]);
 
   const copyText = async (text: string, type: 'dossier' | 'thread' | 'json') => {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText((pool.source === 'demo-fixture' ? 'ILLUSTRATIVE DEMO — NOT LIVE MARKET DATA\n\n' : '') + text);
     setCopiedType(type);
     setTimeout(() => setCopiedType(null), 2000);
   };
@@ -49,7 +49,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
             <Bot className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white">TailSentinel Autonomous Agent</h2>
+            <h2 className="text-lg font-bold text-white">Token research brief</h2>
             <p className="text-xs text-slate-400">
               Auditing <span className="font-semibold text-slate-200">{pool.name}</span> across CoinGecko Onchain + Solana Mainnet RPC
             </p>
@@ -62,7 +62,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
           className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-solanaPurple px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${running ? 'animate-spin' : ''}`} />
-          {running ? 'Running Pipeline...' : 'Re-Run Agent'}
+          {running ? 'Running Pipeline...' : 'Refresh research'}
         </button>
       </div>
 
@@ -81,7 +81,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
                       : 'bg-rose-500/20 text-rose-300'
                   }`}
                 >
-                  Agent Verdict: {brief.risk.action}
+                  Risk signal: {brief.risk.action}
                 </span>
                 <span className="text-sm font-semibold text-slate-300">
                   TailScore: {brief.risk.tailScore}/100 ({brief.risk.riskLevel} Risk)
@@ -94,7 +94,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
               {/* Agent Execution Trace */}
               <div className="mt-5 space-y-2">
                 <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Autonomous Execution Trace
+                  Research methodology
                 </div>
                 {brief.steps.map((s) => (
                   <div
@@ -174,9 +174,9 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-surface p-5">
-              <h4 className="mb-2 text-sm font-semibold text-white">Media & Agent Export</h4>
+              <h4 className="mb-2 text-sm font-semibold text-white">Share research</h4>
               <p className="mb-4 text-xs text-slate-400">
-                Publish this audit or feed the structured JSON verdict into downstream agents.
+                Export findings with their data sources.
               </p>
               <div className="space-y-2.5">
                 <button
@@ -184,7 +184,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
                   className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-surfaceLight px-4 py-2 text-xs font-semibold text-white hover:bg-slate-700"
                 >
                   {copiedType === 'dossier' ? <Copy className="h-4 w-4 text-solanaGreen" /> : <FileText className="h-4 w-4" />}
-                  {copiedType === 'dossier' ? 'Copied Markdown Dossier!' : 'Copy Markdown Dossier'}
+                  {copiedType === 'dossier' ? 'Copied Markdown Dossier!' : 'Copy research brief'}
                 </button>
                 <button
                   onClick={() => copyText(brief.xThread.join('\n\n---\n\n'), 'thread')}
@@ -215,7 +215,7 @@ export const AgentView: React.FC<AgentViewProps> = ({ pool, rpcUrl }) => {
                   className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-purple-500/30 bg-solanaPurple/15 px-4 py-2 text-xs font-semibold text-purple-200 hover:bg-solanaPurple/25"
                 >
                   <Braces className="h-4 w-4" />
-                  {copiedType === 'json' ? 'Copied Agent JSON!' : 'Copy Structured Agent JSON'}
+                  {copiedType === 'json' ? 'Copied Agent JSON!' : 'Copy JSON'}
                 </button>
               </div>
             </div>
